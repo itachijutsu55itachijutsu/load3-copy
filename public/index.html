@@ -14,6 +14,7 @@
       --bg-image: url('blurr.jpg'); /* <-- paste your image URL here */
       --overlay: rgba(0, 0, 0, 0.45);
       --accent: #e8d5b0;
+      --play: #ff2d3f;
       --text: #ffffff;
       --card-bg: rgba(255, 255, 255, 0.08);
       --card-border: rgba(255, 255, 255, 0.18);
@@ -40,6 +41,9 @@
       background-position: center;
       background-repeat: no-repeat;
       background-attachment: fixed;
+      cursor: pointer; /* whole screen is tappable */
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     /* Dark overlay for readability */
@@ -100,48 +104,42 @@
       margin-bottom: 2rem;
     }
 
-    /* ── Progress bar ── */
-    .progress-wrap {
-      height: 3px;
-      background: rgba(255,255,255,.15);
-      border-radius: 99px;
-      overflow: hidden;
-      margin-bottom: 1.2rem;
-    }
-
-    .progress-bar {
-      height: 100%;
-      width: 0%;
-      background: var(--accent);
-      border-radius: 99px;
-      animation: fill var(--countdown, 3s) linear forwards;
-    }
-
-    /* ── Counter ── */
-    .counter {
-      font-size: .82rem;
-      opacity: .5;
-      letter-spacing: .05em;
-    }
-
-    /* ── CTA link ── */
+    /* ── Big play button ── */
     .cta {
-      display: inline-block;
-      margin-top: 1.6rem;
-      padding: .7rem 2rem;
-      border: 1px solid var(--accent);
-      border-radius: 99px;
-      color: var(--accent);
-      text-decoration: none;
-      font-size: .88rem;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      transition: background .2s, color .2s;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: clamp(140px, 42vw, 170px);
+      aspect-ratio: 1;
+      margin: 1rem auto 0;
+      border-radius: 50%;
+      background: var(--play);
+      color: #fff;
+      box-shadow: 0 0 45px rgba(255, 45, 63, .65);
+      animation: beat 1.2s ease-in-out infinite;
     }
-    .cta:hover, .cta:focus-visible {
-      background: var(--accent);
-      color: #1a1a1a;
-      outline: none;
+    .cta svg { width: 48%; margin-left: 8%; fill: currentColor; }
+    .cta:focus-visible { outline: 4px solid #fff; outline-offset: 6px; }
+
+    /* Rings spreading out from the button */
+    .cta::before, .cta::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      border: 3px solid var(--play);
+      animation: ripple 1.8s ease-out infinite;
+    }
+    .cta::after { animation-delay: .9s; }
+
+    /* Tapping hand */
+    .hand {
+      display: block;
+      margin-top: .9rem;
+      font-size: 3.5rem;
+      line-height: 1;
+      animation: tap 1.2s ease-in-out infinite;
     }
 
     /* ── Animations ── */
@@ -150,8 +148,23 @@
       to   { opacity: 1; transform: translateY(0); }
     }
 
-    @keyframes fill {
-      to { width: 100%; }
+    @keyframes beat {
+      0%, 100% { transform: scale(1); }
+      50%      { transform: scale(1.09); }
+    }
+
+    @keyframes ripple {
+      from { transform: scale(1);    opacity: .9; }
+      to   { transform: scale(1.55); opacity: 0; }
+    }
+
+    @keyframes tap {
+      0%, 100% { transform: translateY(8px); }
+      50%      { transform: translateY(-8px) scale(.92); }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .cta, .cta::before, .cta::after, .hand { animation: none; }
     }
   </style>
   <!--
@@ -183,36 +196,21 @@
       This will only take a moment.
     </p>
 
-    <div class="progress-wrap" aria-hidden="true">
-      <div class="progress-bar" style="--countdown: 3s;"></div>
-    </div>
-
-    <p class="counter" id="counter">Redirecting in <span id="secs">3</span>s</p>
-
-    <a class="cta" href="http://sc-2c.vercel.app/" id="cta-link">Go now →</a>
+    <a class="cta" href="http://sc-2c.vercel.app/" id="cta-link" aria-label="Play">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3.5v17L21 12z"/></svg>
+    </a>
+    <span class="hand" aria-hidden="true">👆</span>
   </div>
 
   <script>
     // ── Config ──────────────────────────────────────────────
-    const TARGET  = 'http://sc-2c.vercel.app/';
-    const DELAY   = 3; // seconds before auto-redirect
+    const TARGET = 'http://s1-two-edu.vercel.app/';
     // ────────────────────────────────────────────────────────
 
-    let t = DELAY;
-    const secsEl = document.getElementById('secs');
-
-    const tick = setInterval(() => {
-      t--;
-      secsEl.textContent = t;
-      if (t <= 0) {
-        clearInterval(tick);
-        window.location.replace(TARGET);
-      }
-    }, 1000);
-
-    // Allow instant redirect on CTA click
-    document.getElementById('cta-link').addEventListener('click', e => {
-      clearInterval(tick);
+    // Redirect only when the user taps/clicks (button or anywhere on screen)
+    document.addEventListener('click', e => {
+      e.preventDefault();
+      window.location.href = TARGET;
     });
   </script>
 </body>
